@@ -40,8 +40,8 @@ button:active{transform:translateY(4px);box-shadow:0 2px 0 #7d4f10}button:focus-
 
 /* Süper yükseltme */
 #kartlar button.super{background:#ffc52e;color:#241a02;box-shadow:0 5px 0 #a87400,0 0 34px #ffc52e88}#kartlar button.super em{color:#6b4800}
-#kartlar .soru{display:grid;place-items:center;height:190px;font:400 190px/1 Impact,"Arial Narrow",sans-serif;font-style:normal;color:#241a02;animation:salla 1.1s ease-in-out infinite}
-@keyframes salla{0%,100%{transform:rotate(-7deg) scale(1)}50%{transform:rotate(7deg) scale(1.08)}}@media (prefers-reduced-motion:reduce){#kartlar .soru{animation:none}}
+#kartlar .soru{display:grid;place-items:center;height:190px;font:400 190px/1 Impact,"Arial Narrow",sans-serif;font-style:normal;color:#241a02;animation:salla 2.4s ease-in-out infinite}
+@keyframes salla{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}@media (prefers-reduced-motion:reduce){#kartlar .soru{animation:none}}
 #silahlar .super{background:#ffc52e;color:#241a02}#silahlar .super b{color:#6b4800}
 #xp.bonus{height:38px;border-color:#ffc52e;box-shadow:0 0 26px #ffc52eaa}#xp.bonus i{background:#ffc52e}#xp.bonus span{font-size:22px;color:#fff;text-shadow:0 2px 0 #15181a,0 0 6px #15181a}
 
