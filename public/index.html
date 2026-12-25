@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Chat Tankları</title><link rel="stylesheet" href="./stil.css"></head><body>
+<canvas id="saha"></canvas>
+<div id="ust" hidden>
+  <div id="can"><i></i><span></span></div>
+  <div id="xp"><i></i><span></span></div>
+</div>
+<div id="sure" hidden></div>
+<ol id="liste" hidden></ol>
+<div id="silahlar" hidden></div>
+<div id="davet" hidden><b>Sohbete yaz, tankın gelsin!</b><span id="turler"></span></div>
+<div id="duyuru"></div>
+<div id="kopuk" hidden></div>
+<section id="giris">
+  <h1>Chat<br>Tankları</h1>
+  <p id="rekor"></p>
+  <div class="sayfa" id="s-ana">
+    <form id="form"><input id="kanal" placeholder="Kick kanal adın" autocomplete="off" aria-label="Kick kanal adın"><button>Savaşa başla</button></form>
+    <p id="hata" role="alert"></p>
+    <nav><button type="button" id="dene">Kick olmadan dene</button><button type="button" data-sayfa="s-tank">Tanklar</button><button type="button" data-sayfa="s-nasil">Nasıl oynanır</button><button type="button" class="ayarac">Ayarlar</button></nav>
+  </div>
+  <div class="sayfa" id="s-tank" hidden><h2>Tanklar</h2><div id="garaj"></div><button type="button" class="geri" data-sayfa="s-ana">Geri</button></div>
+  <div class="sayfa" id="s-nasil" hidden><h2>Nasıl oynanır</h2>
+    <p><b>Sen:</b> WASD ile sür, fareyle nişan al. Tank kendi ateş eder. Seviye atlayınca 1, 2, 3 ile silah seç.</p>
+    <p><b>Chat:</b> Yazan herkes kendi adıyla tank olur. 1-5 yazan türünü seçer. Yazdıkça ve vurdukça gelişirler.</p>
+    <p><b>Tuşlar:</b> P ya da Esc durdurur, M sesi kapatır.</p><button type="button" class="geri" data-sayfa="s-ana">Geri</button></div>
+</section>
+<section id="secim" class="kutu" hidden><h2>Seviye atladın! Birini seç</h2><div id="kartlar"></div></section>
+<section id="mola" class="kutu" hidden><h2>Durdu</h2><button id="devam">Devam et</button> <button class="ikinci ayarac">Ayarlar</button> <button class="ikinci menuye">Ana menü</button></section>
+<section id="ayarlar" class="kutu" hidden><h2>Ayarlar</h2>
+  <h3>Ses</h3>
+  <div class="kaydir"><label for="a-ana">Ana ses</label><input type="range" id="a-ana" min="0" max="100" step="5"><output id="d-ana" for="a-ana"></output><label for="a-efekt">Efektler</label><input type="range" id="a-efekt" min="0" max="100" step="5"><output id="d-efekt" for="a-efekt"></output><label for="a-motor">Tank motoru</label><input type="range" id="a-motor" min="0" max="100" step="5"><output id="d-motor" for="a-motor"></output><label for="a-muzik">Müzik</label><input type="range" id="a-muzik" min="0" max="100" step="5"><output id="d-muzik" for="a-muzik"></output></div>
+  <label class="sec"><input type="checkbox" id="a-telif"><span><b>Telifli müzikleri kapat</b><small id="telif-not">Driftte şarkı yerine lastik ve motor sesi çalar</small></span></label>
+  <label class="sec"><input type="checkbox" id="a-sus"><span><b>Bütün sesleri kapat</b><small>Oyunda M tuşu da aynı işi yapar</small></span></label>
+  <h3>Görüntü</h3>
+  <div class="grup"><span>Kalite</span><button type="button" data-kalite="dusuk">Düşük</button><button type="button" data-kalite="orta">Orta</button><button type="button" data-kalite="yuksek">Yüksek</button></div>
+  <div class="grup"><span>Ekran</span><button type="button" data-ekran="pencere">Pencere</button><button type="button" data-ekran="tam">Tam ekran</button></div>
+  <p id="ekran-not" role="status"></p>
+  <button type="button" id="ayarkapat">Tamam</button></section>
+<section id="son" class="kutu" hidden><h1 id="katil"></h1><p id="ozet"></p><ol id="enler"></ol><button id="tekrar">Bir daha</button> <button class="ikinci menuye">Ana menü</button></section>
+<script type="importmap">{"imports":{"three":"./kutuphane/three.module.js"}}</script>
+<script type="module" src="./oyun.js"></script>
+</body></html>

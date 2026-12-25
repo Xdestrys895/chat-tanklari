@@ -1,0 +1,66 @@
+// Savaş sesleri: hepsi gürültü ve süzgeçten üretilir, dosya yok. Uzaklık sesi kısar ve boğar, yön sağa sola dağıtır.
+let ak = null; let ana = null; let savas = null; let muzik = null; let yanki = null; let gurultu = null; let motor = null; let kapali = false; let canli = 0; const son = {};
+let efekt = null; let motorG = null; let driftG = null;
+/** Kaydırıcılar 0-100. telifsiz: telifli müzik hiç çalmaz, yerine lastik ve motor sesi gelir. */
+const seviye = { ana: 100, efekt: 100, motor: 100, muzik: 100, telifsiz: false };
+const egri = (v) => (v / 100) ** 1.6;
+function uygula() { if (!ak) return; const t = ak.currentTime; const a = (n, v) => { n.gain.cancelScheduledValues(t); n.gain.setTargetAtTime(v, t, 0.015); }; a(ana, kapali ? 0 : 0.8 * egri(seviye.ana)); a(efekt, egri(seviye.efekt)); a(driftG, egri(seviye.efekt)); a(motorG, egri(seviye.motor)); a(muzik, 1.15 * egri(seviye.muzik)); }
+export function sesAyar(x) { const once = seviye.telifsiz; Object.assign(seviye, x); uygula(); if (once !== seviye.telifsiz) driftDur(0.1); }
+/** Ayar ekranında örnek duyurur; menüdeki sessizliğe takılmaz. */
+export function sesDene(ne) { sesAc(); if (ne === 'drift') driftSarki(0, 1.8, true); else cal('top', 0, 0, 0.8); }
+export function sesAc() {
+  if (ak) { ak.resume(); return; } ak = new AudioContext(); const sik = ak.createDynamicsCompressor(); sik.threshold.value = -16; sik.ratio.value = 6; sik.attack.value = 0.002; sik.release.value = 0.18; ana = ak.createGain(); ana.gain.value = 0; const lim = ak.createDynamicsCompressor(); lim.threshold.value = -5; lim.knee.value = 3; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.12; ana.connect(lim); lim.connect(ak.destination); savas = ak.createGain(); savas.connect(sik); sik.connect(ana); muzik = ak.createGain(); muzik.gain.value = 1.15; muzik.connect(ana); efekt = ak.createGain(); efekt.connect(savas); motorG = ak.createGain(); motorG.connect(savas); driftG = ak.createGain(); driftG.connect(ana); uygula(); // şarkı sıkıştırıcıya girmez, savaş sesi onu ezemez
+  gurultu = ak.createBuffer(1, ak.sampleRate * 3, ak.sampleRate); const d = gurultu.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const ir = ak.createBuffer(2, ak.sampleRate * 2.2, ak.sampleRate); for (let k = 0; k < 2; k++) { const v = ir.getChannelData(k); let y = 0; for (let i = 0; i < v.length; i++) { const u = i / v.length; y += ((Math.random() * 2 - 1) - y) * (0.5 - u * 0.44); v[i] = y * (1 - u) ** 3.2; } } yanki = ak.createConvolver(); yanki.buffer = ir; const yg = ak.createGain(); yg.gain.value = 0.55; yanki.connect(yg); yg.connect(efekt);
+  // Motor: iki testere dişi, egzoz gürültüsü ve palet tıkırtısı
+  const g = ak.createGain(); g.gain.value = 0; const lp = ak.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 210; lp.connect(g); g.connect(motorG); const o = [31, 46.7].map((f, i) => { const x = ak.createOscillator(); x.type = 'sawtooth'; x.frequency.value = f; const q = ak.createGain(); q.gain.value = i ? 0.35 : 0.6; x.connect(q); q.connect(lp); x.start(); return x; });
+  const n = ak.createBufferSource(); n.buffer = gurultu; n.loop = true; const nb = ak.createBiquadFilter(); nb.type = 'bandpass'; nb.frequency.value = 120; nb.Q.value = 0.8; const ng = ak.createGain(); ng.gain.value = 0.5; const lfo = ak.createOscillator(); lfo.type = 'square'; lfo.frequency.value = 15; const lg = ak.createGain(); lg.gain.value = 0.35; lfo.connect(lg); lg.connect(ng.gain); n.connect(nb); nb.connect(ng); ng.connect(lp); n.start(); lfo.start();
+  const p = ak.createBufferSource(); p.buffer = gurultu; p.loop = true; const pb = ak.createBiquadFilter(); pb.type = 'bandpass'; pb.frequency.value = 1900; pb.Q.value = 2.2; const pg = ak.createGain(); pg.gain.value = 0; const pl = ak.createOscillator(); pl.type = 'square'; pl.frequency.value = 12; const plg = ak.createGain(); plg.gain.value = 0; pl.connect(plg); plg.connect(pg.gain); p.connect(pb); pb.connect(pg); pg.connect(motorG); p.start(); pl.start(); motor = { g, o, lfo, pg, plg, pl, lp };
+}
+/** hiz 0-1, gaz 0-1; hiz null ise motor susar. */
+export function motorSes(hiz, gaz = 0) { if (!ak) return; const t = ak.currentTime; const a = (p, v, s = 0.12) => p.setTargetAtTime(v, t, s); if (hiz === null) { a(motor.g.gain, 0); a(motor.plg.gain, 0); a(motor.pg.gain, 0); return; } const d = 0.75 + hiz * 0.75 + gaz * 0.3; a(motor.g.gain, 0.06 + gaz * 0.035); a(motor.o[0].frequency, 31 * d, 0.25); a(motor.o[1].frequency, 46.7 * d, 0.25); a(motor.lfo.frequency, 15 * d, 0.25); a(motor.lp.frequency, 170 + hiz * 130 + gaz * 130); a(motor.pl.frequency, 4 + hiz * 15); a(motor.plg.gain, hiz * 0.016); a(motor.pg.gain, hiz * 0.016); }
+export function sesKapat() { kapali = !kapali; setTimeout(() => dispatchEvent(new Event('sesdegisti'))); uygula(); }
+function cal(tur, dx, dy, boy) {
+  if (!ak || kapali || ak.state !== 'running') return; const t = ak.currentTime; const u = Math.hypot(dx, dy); const ara = { mg: 0.04, sacma: 0.08, isabet: 0.05, toprak: 0.08 }[tur] ?? 0.045; if (t - (son[tur] ?? -1) < ara || (canli > 34 && u > 300)) return; son[tur] = t; canli++;
+  const cik = ak.createGain(); cik.gain.value = ({ mg: 6, isabet: 5, toprak: 6, mayin: 9, seviye: 6, roket: 5, sacma: 4, drift: 4.5, yara: 3.5, simsek: 3.5, dev: 2.6, patla: 2.4 }[tur] ?? 3.4) / (1 + (u / 420) ** 1.7); const uzak = ak.createBiquadFilter(); uzak.type = 'lowpass'; uzak.frequency.value = Math.max(700, 15000 / (1 + u / 260)); const pan = ak.createStereoPanner(); pan.pan.value = Math.max(-0.85, Math.min(0.85, dx / 900)); cik.connect(uzak); uzak.connect(pan); pan.connect(efekt); let bitis = 0.1; const yk = ak.createGain(); pan.connect(yk); yk.connect(yanki); yk.gain.value = 0;
+  const zarf = (v, sure, bas = 0, atak = 0.002) => { const g = ak.createGain(); g.gain.setValueAtTime(0.0001, t + bas); g.gain.exponentialRampToValueAtTime(v, t + bas + atak); g.gain.exponentialRampToValueAtTime(0.0001, t + bas + sure); g.connect(cik); bitis = Math.max(bitis, bas + sure); return g; };
+  const hisir = (tip, f0, f1, v, sure, bas = 0, Q = 0.7, atak) => { const s = ak.createBufferSource(); s.buffer = gurultu; s.playbackRate.value = 0.85 + Math.random() * 0.3; const f = ak.createBiquadFilter(); f.type = tip; f.Q.value = Q; f.frequency.setValueAtTime(f0, t + bas); f.frequency.exponentialRampToValueAtTime(f1, t + bas + sure); s.connect(f); f.connect(zarf(v, sure, bas, atak)); s.start(t + bas, Math.random() * 1.5); s.stop(t + bas + sure); };
+  const ton = (dalga, f0, f1, v, sure, bas = 0, atak) => { const o = ak.createOscillator(); o.type = dalga; o.frequency.setValueAtTime(f0, t + bas); o.frequency.exponentialRampToValueAtTime(f1, t + bas + sure); o.connect(zarf(v, sure, bas, atak)); o.start(t + bas); o.stop(t + bas + sure); };
+  const cin = (f, v, sure, bas = 0) => { for (const k of [1, 1.51, 2.27, 3.13]) ton('sine', f * k, f * k * 0.985, v / k, sure / Math.sqrt(k), bas); };
+  switch (tur) {
+    case 'top': hisir('highpass', 1800, 900, 0.55 * boy, 0.07); hisir('lowpass', 3800, 160, 1.25 * boy, 0.55); hisir('lowpass', 500, 60, 0.8 * boy, 1.3, 0.03); ton('sine', 125 / Math.sqrt(boy), 30, 1.3 * boy, 0.42); yk.gain.value = 0.7; if (u < 5) { cin(620, 0.045, 0.16, 0.3); hisir('bandpass', 1500, 900, 0.12, 0.06, 0.3, 3); hisir('bandpass', 700, 500, 0.16, 0.09, 0.46, 3); } break;
+    case 'mg': hisir('highpass', 1500, 900, 0.32, 0.05); hisir('lowpass', 2600, 260, 0.55, 0.13); ton('triangle', 190, 65, 0.4, 0.08); yk.gain.value = 0.28; break;
+    case 'sacma': for (let i = 0; i < 6; i++) { hisir('bandpass', 2300, 700, 0.42, 0.06, i * 0.028, 0.8); ton('triangle', 170, 70, 0.28, 0.06, i * 0.028); } yk.gain.value = 0.3; break;
+    case 'roket': hisir('bandpass', 500, 2600, 0.55, 0.9, 0, 0.7, 0.05); hisir('lowpass', 900, 150, 0.8, 0.35); yk.gain.value = 0.35; break;
+    case 'patla': hisir('highpass', 1200, 500, 0.3 * boy, 0.09); hisir('lowpass', 2600, 70, 1.5 * boy, 1.15); hisir('lowpass', 300, 45, 1.1 * boy, 2, 0.05); ton('sine', 85, 24, 1.5 * boy, 0.75); for (let i = 0; i < 4; i++) hisir('bandpass', 900 + Math.random() * 1600, 700, 0.13, 0.07, 0.35 + Math.random() * 0.9, 4); yk.gain.value = 0.85; break;
+    case 'isabet': cin(430 + Math.random() * 380, 0.17, 0.34); hisir('highpass', 3200, 1800, 0.26, 0.06); break;
+    case 'toprak': hisir('lowpass', 900, 140, 0.45, 0.22); break;
+    case 'yara': cin(210, 0.4, 0.55); hisir('lowpass', 1700, 120, 1, 0.3); ton('sine', 95, 38, 0.9, 0.28); yk.gain.value = 0.3; break;
+    case 'simsek': for (let i = 0; i < 6; i++) hisir('highpass', 2500 + Math.random() * 3000, 1500, 0.4, 0.03, Math.random() * 0.18); hisir('bandpass', 1300, 300, 0.7, 0.28); yk.gain.value = 0.5; break;
+    case 'mayin': cin(900, 0.06, 0.1); hisir('bandpass', 1200, 800, 0.2, 0.05, 0.04, 3); break;
+    case 'seviye': cin(520, 0.1, 0.4); hisir('bandpass', 1800, 900, 0.3, 0.07, 0, 3); hisir('bandpass', 900, 600, 0.35, 0.1, 0.13, 3); break;
+    case 'dev': ton('sawtooth', 62, 52, 0.4, 1.8, 0, 0.35); ton('sawtooth', 93, 78, 0.28, 1.8, 0, 0.35); hisir('lowpass', 240, 90, 0.7, 1.8, 0, 0.7, 0.4); yk.gain.value = 0.8; break;
+    case 'drift': { for (const [f, v] of [[1120, 0.5], [1490, 0.34], [2230, 0.16]]) hisir('bandpass', f, f * 0.84, v, 2.7, 0.1, 16, 0.35); ton('sawtooth', 95, 215, 0.2, 1.1, 0, 0.1); ton('sawtooth', 150, 265, 0.18, 1.7, 1, 0.1); yk.gain.value = 0.2; break; }
+    default:
+  }
+  setTimeout(() => { canli--; cik.disconnect(); pan.disconnect(); yk.disconnect(); }, bitis * 1000 + 150);
+}
+export const sesKapaliMi = () => kapali;
+let izin = true; export const sesIzin = (x) => { izin = x; };
+export const ses = (tur, dx = 0, dy = 0, boy = 1) => { if (izin) cal(tur, dx, dy, boy); };
+
+// Drift şarkısı: araba sahadayken çalar, çıkarken söner.
+let sarki = null; let calan = null; const sarkiYukle = () => (sarki ??= fetch('./drift.mp3').then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => ak.decodeAudioData(b)).catch((e) => { console.warn('Drift şarkısı açılamadı:', e.message); sarki = null; return null; }));
+/** Telifsiz drift sesi: ötüşü dalgalanan lastikler ve gaz yiyip kesen motor. */
+function driftLastik(sure) {
+  driftDur(0.05); const t = ak.currentTime; const g = ak.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + 0.25); g.gain.setValueAtTime(1, t + sure); g.gain.exponentialRampToValueAtTime(0.0001, t + sure + 0.5); g.connect(driftG); const kay = []; const bas = (x) => { x.start(t); x.stop(t + sure + 0.55); kay.push(x); };
+  const n = ak.createBufferSource(); n.buffer = gurultu; n.loop = true; const adim = Math.ceil(sure / 0.45);
+  for (const [f, q, v] of [[930, 18, 3.4], [1240, 22, 2.8], [1870, 20, 1.5], [420, 2, 0.35]]) { const b = ak.createBiquadFilter(); b.type = 'bandpass'; b.Q.value = q; b.frequency.setValueAtTime(f, t); for (let i = 1; i <= adim; i++) b.frequency.linearRampToValueAtTime(f * (0.86 + Math.random() * 0.3), t + i * 0.45); const s = ak.createGain(); s.gain.setValueAtTime(v * 0.5, t); for (let i = 1; i <= adim; i++) s.gain.linearRampToValueAtTime(v * (0.45 + Math.random() * 0.75), t + i * 0.45); n.connect(b); b.connect(s); s.connect(g); } bas(n);
+  const lp = ak.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 950; const mg = ak.createGain(); mg.gain.value = 0.2; lp.connect(mg); mg.connect(g); for (const [k, tip] of [[1, 'sawtooth'], [1.5, 'square'], [2.01, 'sawtooth']]) { const o = ak.createOscillator(); o.type = tip; o.frequency.setValueAtTime(70 * k, t); for (let u = 0; u < sure + 0.5; u += 1.05) { o.frequency.exponentialRampToValueAtTime(205 * k, t + u + 0.75); o.frequency.exponentialRampToValueAtTime(110 * k, t + u + 1.05); } o.connect(lp); bas(o); }
+  savas.gain.cancelScheduledValues(t); savas.gain.setTargetAtTime(0.4, t, 0.08); savas.gain.setTargetAtTime(1, t + sure + 0.2, 0.3); calan = { s: { stop: (x) => kay.forEach((q) => q.stop(x)) }, g };
+}
+export async function driftSarki(bas, sure, zorla = false) { if (!ak || (!izin && !zorla)) return; if (seviye.telifsiz) { driftLastik(sure); return; } const b = await sarkiYukle(); if (!b || (!izin && !zorla) || seviye.telifsiz) return; driftDur(0.05); const t = ak.currentTime; const s = ak.createBufferSource(); s.buffer = b; const g = ak.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + 0.06); g.gain.setValueAtTime(1, t + sure); g.gain.exponentialRampToValueAtTime(0.0001, t + sure + 0.7); s.connect(g); g.connect(muzik); savas.gain.cancelScheduledValues(t); savas.gain.setTargetAtTime(0.16, t, 0.08); savas.gain.setTargetAtTime(1, t + sure + 0.2, 0.3); s.start(t, Math.min(bas, Math.max(0, b.duration - sure - 1))); s.stop(t + sure + 0.75); calan = { s, g }; }
+export function driftDur(sn = 0.2) { if (!calan) return; const { s, g } = calan; calan = null; const t = ak.currentTime; savas.gain.cancelScheduledValues(t); savas.gain.setTargetAtTime(1, t, 0.2); g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0.0001, t, sn / 3); try { s.stop(t + sn); } catch { /* bitmiş */ } }
+export const driftHazirla = () => { if (ak && !seviye.telifsiz) sarkiYukle(); };
+// Tarayıcı sesi askıya aldıysa ilk tıkta ya da tuşta geri açılır.
+for (const o of ['pointerdown', 'keydown']) addEventListener(o, () => { if (ak?.state === 'suspended') ak.resume(); });
