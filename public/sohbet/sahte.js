@@ -2,7 +2,7 @@
 import { Olay } from './olay.js';
 const ON = ['uykucu', 'deli', 'gizli', 'minik', 'turbo', 'çılgın', 'sessiz', 'kral', 'paslı', 'tatlı', 'gececi', 'acemi'];
 const SON = ['patates', 'börek', 'kaptan', 'hamsi', 'martı', 'simit', 'kedi', 'tostçu', 'ayran', 'panda', 'turşu', 'dayı'];
-const LAF = ['1', '2', '3', '4', '5', '1', '3', '5', 'geliyorum', 'kaç kaç', 'arkanda', 'beni vurma ya', 'topla kendini', 'intikam', 'dev geliyor', 'gg'];
+const LAF = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'geliyorum', 'kaç kaç', 'arkanda', 'beni vurma ya', 'topla kendini', 'intikam', 'dev geliyor', 'gg'];
 export class SahteSohbet extends Olay {
   constructor(kisi = 40) {
     super();
@@ -19,7 +19,7 @@ export class SahteSohbet extends Olay {
       this.t = setTimeout(s, 150 + Math.random() * 700);
     };
     const t0 = Date.now(); s();
-    this.x = setInterval(() => this.emit('message', { userId: 'x', name: 'Xdestrys', text: 'driftime bak', badges: [] }), 30_000);
+    this.x = setInterval(() => { this.emit('message', { userId: 'x', name: 'Xdestrys', text: 'driftime bak', badges: [] }); this.emit('message', { userId: 'n', name: 'nurquenn', text: 'yettim abi', badges: [] }); }, 30_000);
   }
   stop() { clearTimeout(this.t); clearInterval(this.x); }
 }

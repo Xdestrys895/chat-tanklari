@@ -11,12 +11,12 @@ Chatte yazan herkes kendi adıyla tank olup yayıncıya saldırır. Yayıncı ne
 WASD ile sür, fareyle nişan al; tank kendi ateş eder. Seviye atlayınca 1, 2, 3 ile silah seç. P durdurur, M sesi kapatır.
 
 ## Chat
-Ne yazarsan yaz tankın gelir. Tür seçmek için: 1 Çevik, 2 Klasik, 3 Nişancı, 4 Roketçi, 5 Dev.
+Ne yazarsan yaz tankın gelir. Tür seçmek için: 1 Çevik, 2 Klasik, 3 Nişancı, 4 Roketçi, 5 Dev, 6 Alevci, 7 Obüs, 8 Mayıncı, 9 Hayalet, 10 Dozer.
 Yazdıkça ve yayıncıyı vurdukça seviye atlar, tankın büyür ve namlusu değişir. Patlarsan birkaç saniye sonra geri gelirsin.
 Her 75 saniyede en çok vuran izleyici dev olarak döner.
 
 ## Süper yükseltme
-Yükseltme ekranında bazen sarı bir soru işareti çıkar. Seçilirse Drift açılır: Xdestrys arabasıyla gelir, yakındaki tankların peşinde kayar, üstünden geçtiklerini patlatır ve 5 saniye 5x XP verir. Ateş etmez, ona da silah işlemez. Seviyesi arttıkça daha sık gelir, bonus uzar. Ayarları `public/ayar.js` içindeki `DRIFT` satırında.
+Yükseltme ekranında bazen sarı bir soru işareti çıkar, içinden ikisinden biri gelir. **Drift:** Xdestrys arabasıyla tankları ezer ve 5 saniye 5x XP verir. **Yettim Abi:** nurquenn motorla en kalabalık yere dalar, son anda atlar, patlayıcı yüklü motor patlar. İkisine de silah işlemez, seviyeleri arttıkça daha sık gelirler. Ayarları `public/ayar.js` içindeki `DRIFT` ve `MOTOR` satırlarında.
 
 ## Ayarlar
 Ana menüden ya da oyunu durdurunca (P) açılır: ana ses, efekt, motor ve müzik seviyesi, telifli müzikleri kapatma, kalite, pencere ya da tam ekran. Telifli müzik kapalıyken driftte şarkı yerine lastik ve motor sesi çalar.

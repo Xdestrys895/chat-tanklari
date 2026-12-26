@@ -13,7 +13,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#8d8a78;font-family:"T
 #silahlar{position:fixed;left:20px;bottom:18px;display:flex;gap:8px;flex-wrap:wrap;max-width:44vw}
 #silahlar div{background:#15181add;border-radius:5px;padding:7px 12px;font-weight:700;font-size:17px}#silahlar b{color:#e8b04a}
 #davet{position:fixed;right:20px;bottom:18px;background:#15181a;border-radius:5px;padding:12px 18px;text-align:center;font-size:26px}
-#turler{display:flex;gap:14px;margin-top:6px;font-size:17px;font-weight:700}#turler canvas{display:block;margin:auto;width:84px;height:84px}
+#turler{display:grid;grid-template-columns:repeat(5,1fr);gap:2px 10px;margin-top:4px;font-size:15px;font-weight:700;white-space:nowrap}#turler canvas{display:block;margin:-6px auto -8px;width:70px;height:70px}
 #kartlar canvas{display:block;margin:-10px auto 0;width:200px;height:200px}
 #duyuru{position:fixed;left:0;right:0;top:19%;text-align:center;font-size:54px;font-weight:900;text-shadow:0 5px 0 #15181a,0 0 12px #15181a;opacity:0;pointer-events:none}
 #duyuru.goster{animation:zipla 2.6s both}@keyframes zipla{0%{opacity:0;transform:scale(.4)}10%{opacity:1;transform:scale(1.12)}18%,80%{opacity:1;transform:none}100%{opacity:0}}
@@ -34,8 +34,8 @@ button:active{transform:translateY(4px);box-shadow:0 2px 0 #7d4f10}button:focus-
 #giris h1{font-size:clamp(56px,11vh,130px);line-height:.88;margin:0;color:#f1ede2;font-family:Impact,"Arial Narrow",sans-serif;font-weight:400;letter-spacing:.01em}
 #rekor{margin:18px 0 26px;color:#e8b04a;font-weight:700;font-size:22px}#giris form{max-width:640px}#giris nav{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:14px}
 #giris nav button,.geri{background:none;box-shadow:none;color:#d9d4c6;padding:8px 0;font-size:25px}#giris nav button:hover,.geri:hover{color:#e8b04a}
-.sayfa{max-width:760px}.sayfa h2{margin-bottom:8px}.sayfa p{line-height:1.45}#garaj{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:6px 18px}
-#garaj figure{margin:0}#garaj canvas{width:170px;height:135px;object-fit:cover}#garaj figcaption{font-size:17px;color:#c9c4b5}#garaj b{display:block;font-size:21px;color:#f1ede2}
+.sayfa{max-width:760px}#s-tank{max-width:1000px}@media(max-width:900px){#garaj{grid-template-columns:repeat(3,1fr)}}.sayfa h2{margin-bottom:8px}.sayfa p{line-height:1.45}#garaj{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 16px}
+#garaj figure{margin:0}#garaj canvas{width:100%;height:120px;object-fit:cover}#garaj figcaption{font-size:17px;color:#c9c4b5}#garaj b{display:block;font-size:21px;color:#f1ede2}
 .kutu .ikinci{margin:0 0 0 10px}
 
 /* Süper yükseltme */

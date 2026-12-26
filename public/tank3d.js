@@ -3,6 +3,11 @@
 // Hız: gürültü bir kez 3B dokuya pişer, köşeler doğrudan diziye yazılır, hiç görünmeyen yüzler hiç üretilmez.
 import * as T from 'three';
 import { RoundedBoxGeometry } from './kutuphane/RoundedBoxGeometry.js';
+import alevci from './tanklar/alevci.js';
+import obus from './tanklar/obus.js';
+import mayinci from './tanklar/mayinci.js';
+import hayalet from './tanklar/hayalet.js';
+import dozer from './tanklar/dozer.js';
 const PI = Math.PI; const BOYA = 0; const METAL = 1; const LASTIK = 2; const CAM = 3; const ISIK = 4; const PARLAK = 5;
 const CELIK = '#4a4b4a'; const SIYAH = '#161716'; const BEZ = '#5d5640';
 
@@ -144,7 +149,9 @@ function era(k, x, y, z, nx, nz, a = 0) { for (let i = 0; i < nx; i++) for (let 
 function fuzeKutu(k, x, y, z) { k.kutu([0.7, 0.25, 0.25], [x, y, z], BOYA).silindir(EKSEN.x, 0.095, 0.095, 0.02, x + 0.355, y, z, LASTIK, '#0b0b0b', 8, 1, 0); for (const e of [-0.25, 0.25]) k.kutu([0.04, 0.28, 0.28], [x + e, y, z], METAL, null, null, 0); }
 const simet = (n) => [...n.map(([x, z]) => [x, z]), ...[...n].reverse().filter(([, z]) => z).map(([x, z]) => [x, -z])];
 
-const TASARIM = {
+/** Ayrı dosyadaki tasarımlara verilen araç takımı. namluKur: atışta geri tepen parça. */
+const H = { palet, kapak, makineli, far, sis, anten, izgara, yuk, kablo, topu, era, fuzeKutu, simet, halka, namluKur: (u) => (u.n ??= new Kur(u.renk)), BOYA, METAL, LASTIK, CAM, ISIK, PARLAK, THREE: T };
+const TASARIM = { 6: alevci, 7: obus, 8: mayinci, 9: hayalet, 10: dozer,
   1: ['#7d7046', (k, u, s) => { // Hafif keşif tankı, otomatik top
     palet(k, 2.5, 0.56, 0.32, 0.66, 6, s ? 0.24 : 0); k.kesit([[-1.2, 0.34], [0.8, 0.26], [1.24, 0.5], [0.55, 0.84], [-1.14, 0.88], [-1.27, 0.6]], 1.02).kutu([1.55, 0.2, 1.52], [-0.36, 0.77, 0], BOYA);
     izgara(k, -0.88, 0.9, 0, 0.5, 0.9); for (const z of [-0.42, 0.42]) far(k, 1.0, 0.72, z); k.boru(0.05, 0.05, 0.42, [-1.12, 0.8, 0.62], 'x', METAL, '#3f2f24'); kapak(k, 0.42, 0.87, 0.24, 0.13); kablo(k, -0.6, 0.35, 0.9, -0.66);
@@ -184,10 +191,11 @@ function yayinci(k, u, silah, sv) {
   const q = (x) => silah[x] ?? 0; const s = sv >= 14 ? 2 : sv >= 6 ? 1 : 0;
   palet(k, 3.3, 0.72, 0.44, 0.88, 7, 0.26 + q('zirh') * 0.075); k.kesit([[-1.6, 0.44], [1.1, 0.32], [1.7, 0.62], [0.8, 1.0], [-1.58, 1.04], [-1.68, 0.76]], 1.36).kutu([2.25, 0.24, 2.08], [-0.45, 0.94, 0], BOYA); izgara(k, -1.2, 1.07, 0, 0.55, 1.1, 8); for (const z of [-0.62, 0.62]) { far(k, 1.34, 0.84, z); k.kutu([0.02, 0.06, 0.13], [-1.7, 0.78, z], ISIK, '#c21a0e'); } kapak(k, 0.8, 1.02, 0.32, 0.15); kablo(k, -0.9, 0.3, 1.09, 0.92);
   if (q('zirh')) era(k, 0.84, 1.02, 0, 4, 6, -0.4); if (q('hiz')) for (const z of [-0.5, 0.5]) { const b = 0.09 + q('hiz') * 0.012; k.boru(b, b, 0.5, [-1.72, 1.0, z], 'x', METAL, '#5b4030').boru(b * 0.75, b * 0.75, 0.02, [-1.98, 1.0, z], 'x', ISIK, '#ff5a14'); }
-  if (q('mayin')) for (let i = 0; i < 1 + q('mayin'); i++) k.boru(0.17, 0.18, 0.08, [-1.0 + (i % 2) * 0.38, 1.13 + Math.floor(i / 2) * 0.09, -0.86], 'y', METAL, '#4b4a2c', 18); if (q('tamir')) k.kutu([0.55, 0.24, 0.26], [-0.55, 1.18, 0.9], BOYA).kutu([0.2, 0.01, 0.06], [-0.55, 1.305, 0.9], PARLAK, '#d8d8d0').kutu([0.06, 0.01, 0.2], [-0.55, 1.305, 0.9], PARLAK, '#d8d8d0'); if (q('testere')) k.boru(0.98, 0.98, 0.05, [-0.05, 1.08, 0], 'y', METAL, '#6b6b68', 36);
+  if (q('mayin')) for (let i = 0; i < 1 + q('mayin'); i++) k.boru(0.17, 0.18, 0.08, [-1.0 + (i % 2) * 0.38, 1.13 + Math.floor(i / 2) * 0.09, -0.86], 'y', METAL, '#4b4a2c', 18); if (q('tamir')) k.kutu([0.55, 0.24, 0.26], [-0.55, 1.18, 0.9], BOYA).kutu([0.2, 0.01, 0.06], [-0.55, 1.305, 0.9], PARLAK, '#d8d8d0').kutu([0.06, 0.01, 0.2], [-0.55, 1.305, 0.9], PARLAK, '#d8d8d0'); if (q('drone')) k.boru(0.36, 0.38, 0.05, [-1.12, 1.12, 0], 'y', METAL, '#2b2f31', 20).boru(0.2, 0.2, 0.06, [-1.12, 1.125, 0], 'y', PARLAK, '#e0a21c', 16); if (q('kalkan')) for (const z of [-1, 1]) for (const x of [-0.9, 0.6]) k.boru(0.07, 0.1, 0.26, [x, 1.2, z * 0.98], 'y', METAL).boru(0.055, 0.055, 0.05, [x, 1.35, z * 0.98], 'y', ISIK, '#3fa8ff', 8);
   const g = 1 + s * 0.07; u.boru(0.7, 0.74, 0.08, [-0.05, 1.08, 0], 'y', METAL, null, 28, 2).kule(simet([[1.02, 0.2], [0.5, 0.78], [-0.74, 0.74], [-1.06, 0.54]]).map(([x, z]) => [x * g, z * g]), 1.11, 0.46, 0.85); kapak(u, -0.24, 1.61, 0.32, 0.18); kapak(u, -0.28, 1.6, -0.3, 0.15); u.kutu([0.26, 0.2, 0.24], [0.28, 1.65, 0.36], BOYA).kutu([0.02, 0.13, 0.17], [0.415, 1.66, 0.36], CAM, '#1c4a5a'); yuk(u, -1.16 * g, 1.16, 0, 0.32, 1.15); anten(u, -0.84, 1.58, 0.46); if (s) { makineli(u, -0.2, 1.67, 0.32); sis(u, 0.0, 1.34, 0.82, 1); sis(u, 0.0, 1.34, -0.82, -1); }
   const n = [1, 1, 1, 2, 2, 3][q('top') || 1]; for (let i = 0; i < n; i++) topu(u, 0.82, 1.34, (i - (n - 1) / 2) * 0.27, (n > 1 ? 0.068 : 0.082) + q('top') * 0.005, 1.6 + s * 0.12, { fren: q('top') > 1 ? 1 : 0, kalkan: n === 1 }); if (n > 1) u.kutu([0.26, 0.4, n * 0.32], [0.86, 1.34, 0], BOYA);
   if (q('sacma')) for (const z of q('sacma') > 2 ? [-1, 1] : [1]) { u.kutu([0.5, 0.2, 0.2], [0.0, 1.36, z * 0.95], BOYA); for (let i = 0; i < 6; i++) u.boru(0.024, 0.024, 0.62, [0.5, 1.36 + Math.sin(i * PI / 3) * 0.06, z * 0.95 + Math.cos(i * PI / 3) * 0.06], 'x', METAL, '#2b2c2c', 7); u.boru(0.095, 0.095, 0.04, [0.72, 1.36, z * 0.95], 'x', METAL); }
+  if (q('lazer')) { const g = 0.1 + q('lazer') * 0.012; u.kutu([0.62, g * 2.4, g * 2.8], [0.12, 1.74, -0.02], BOYA).boru(g * 0.8, g, 0.5, [0.62, 1.74, -0.02], 'x', METAL, '#2a2d30', 11).boru(g * 0.62, g * 0.62, 0.03, [0.885, 1.74, -0.02], 'x', ISIK, '#29f0d6', 11); } if (q('hava')) u.boru(0.03, 0.04, 0.34, [-0.86, 1.74, -0.34], 'y', METAL).ekle(new T.SphereGeometry(0.2, 12, 5, 0, PI * 2, 0, PI / 2.6), METAL, '#9a9c98', -0.8, 1.86, -0.34, 0, 0, PI + 0.8);
   if (q('roket')) { const m = q('roket'); for (const z of [-1, 1]) for (let i = 0; i < Math.ceil((m + (z > 0 ? 1 : 0)) / 2); i++) fuzeKutu(u, -0.5, 1.7 + Math.floor(i / 2) * 0.27, z * (0.42 + (i % 2) * 0.28)); } if (q('simsek')) { u.boru(0.05, 0.08, 0.62, [-0.72, 1.86, 0], 'y', METAL, '#4a3a2c'); for (let i = 0; i < 4; i++) u.ekle(halka(0.13 - i * 0.017, 0.026, 6, 12), METAL, '#a5673a', -0.72, 1.7 + i * 0.13, 0, PI / 2); u.ekle(hazir(`s|${q('simsek')}`, () => new T.SphereGeometry(0.1 + q('simsek') * 0.01, 12, 8)), ISIK, '#86cfff', -0.72, 2.24, 0); }
 }
 /** Drift arabası: alçak kupe, geniş çamurluklar, spoyler. */
@@ -202,7 +210,7 @@ export function arabaGeo() {
 const GIZLE = -0.93; // gövde altı: kamera ufkun en az 32 derece üstünde, gövde en çok 10 derece yatar
 const bitir = (k, u) => { const g = [k.bitir(), u.bitir()]; if (u.n) { g.push(u.n.bitir()); g[2].computeBoundingBox(); } g.uc = u.n ? g[2].boundingBox.max.x : 0.55; g.yuk = u.n ? (g[2].boundingBox.max.y + g[2].boundingBox.min.y) / 2 : 1.65; return g; };
 const onbellek = new Map();
-export function tankGeo(tur, s, dev = false) { const ad = `${tur}|${s}|${dev}`; if (!onbellek.has(ad)) { const [r, f] = TASARIM[tur]; const renk = dev ? '#5e1d17' : r; const k = new Kur(renk, GIZLE); const u = new Kur(renk); f(k, u, s); onbellek.set(ad, bitir(k, u)); } return onbellek.get(ad); }
+export function tankGeo(tur, s, dev = false) { const ad = `${tur}|${s}|${dev}`; if (!onbellek.has(ad)) { const [r, f] = TASARIM[tur]; const renk = dev ? '#5e1d17' : r; const k = new Kur(renk, GIZLE); const u = new Kur(renk); f(k, u, s, H); onbellek.set(ad, bitir(k, u)); } return onbellek.get(ad); }
 const yayDepo = new Map(); // son 8 kurulum saklanır: seçilen önizleme yeniden kurulmaz. dispose() edilse de three yeniden yükler.
 export function yayinciGeo(silah, sv) {
   const ad = `${sv >= 14 ? 2 : sv >= 6 ? 1 : 0}|${Object.keys(silah).filter((x) => silah[x]).sort().map((x) => x + silah[x])}`; let g = yayDepo.get(ad);
